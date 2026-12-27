@@ -96,7 +96,6 @@
         .btn-tiktok { background-color: #000000; border: 1px solid #333; }
         .btn-katalog { background-color: #d97706; }
         .btn-pricelist { background-color: #059669; }
-        .btn-promo { background: linear-gradient(45deg, #dc2626, #ea580c); }
         .btn-review { background-color: #bd9b4c; color: #121212; font-weight: 700; }
 
         @keyframes pulse {
@@ -114,7 +113,6 @@
             align-items: center;
             z-index: 999;
             padding: 20px;
-            overflow-y: auto;
         }
 
         #entryModal.show { display: flex; }
@@ -129,7 +127,6 @@
             width: 100%;
             color: #fff;
             box-shadow: 0 10px 30px rgba(0,0,0,0.85);
-            margin: auto;
         }
 
         .modal-box h3 { color: #bd9b4c; margin-bottom: 8px; font-size: 16px; line-height: 1.4; }
@@ -140,7 +137,7 @@
             color: #eee;
             font-weight: 600;
             margin-top: 6px;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
             text-align: left;
         }
 
@@ -200,7 +197,6 @@
 
         .modal-btn.done { background-color: #25D366; color: #121212; }
         .modal-btn-review { background-color: #f5b301; color: #121212; font-weight: 700; }
-        .modal-btn-promo { background: linear-gradient(45deg, #dc2626, #ea580c); color: #fff; font-weight: 700; }
 
         .confirm-check {
             display: none;
@@ -279,11 +275,6 @@
                 </a>
             </div>
 
-            <!-- Katalog Promo -->
-            <a id="linkKatalogPromo" href="https://drive.google.com/drive/u/3/folders/1nsvzJocwOsP5DRVuyNHDZEF_tLaZCkzX" target="_blank" onclick="return guardProtectedLink(event, this.href)" class="btn btn-promo">
-                <i class="fa-solid fa-tags"></i> Katalog Promo
-            </a>
-
             <a href="mailto:salesbangka.sbs@gmail.com" class="btn btn-email">
                 <i class="fa-solid fa-envelope"></i> Email Admin 1
             </a>
@@ -299,9 +290,197 @@
 <div class="modal-overlay show" id="entryModal" style="display: flex;">
     <div class="modal-box">
         <h3>Selamat Datang di SBS Frozen Food</h3>
-        <p>Selesaikan 3 langkah berikut untuk membuka kartu nama, Katalog, Price List, dan Katalog Promo:</p>
+        <p>Selesaikan 2 langkah berikut untuk membuka kartu nama, Katalog, dan Price List:</p>
 
-        <!-- POIN 1: REVIEW BINTANG 5 -->
         <div class="step-label">1. Wajib Review Bintang 5 di Google</div>
         <div class="star-picker" id="starPicker">
-            <button type="button" class="star-btn
+            <button type="button" class="star-btn" data-value="1" aria-label="1 bintang"><i class="fa-solid fa-star"></i></button>
+            <button type="button" class="star-btn" data-value="2" aria-label="2 bintang"><i class="fa-solid fa-star"></i></button>
+            <button type="button" class="star-btn" data-value="3" aria-label="3 bintang"><i class="fa-solid fa-star"></i></button>
+            <button type="button" class="star-btn" data-value="4" aria-label="4 bintang"><i class="fa-solid fa-star"></i></button>
+            <button type="button" class="star-btn" data-value="5" aria-label="5 bintang"><i class="fa-solid fa-star"></i></button>
+        </div>
+        <div class="rating-feedback" id="ratingFeedback">Ketuk bintang ke-5 untuk mengaktifkan tombol</div>
+
+        <a href="https://g.page/r/CQI2Cf-A009oEBM/review" target="_blank" class="modal-btn modal-btn-review disabled-link" id="stepReviewBtn" onclick="return handleEntryReview(event)">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Kirim Review Bintang 5 di Google
+        </a>
+
+        <label class="confirm-check" id="confirmCheckWrapper">
+            <input type="checkbox" id="confirmReviewCheckbox" onchange="updateEntryUI()">
+            <span>Saya sudah memberikan review <b>bintang 5</b> untuk SBS di Google Maps.</span>
+        </label>
+
+        <hr class="step-divider">
+
+        <div class="step-label">2. Simpan Kontak SBS</div>
+        <button type="button" class="modal-btn" id="stepSaveBtn" onclick="handleEntrySave()" disabled>
+            <i class="fa-solid fa-address-card"></i> Simpan Kontak SBS
+        </button>
+        <div class="save-hint" id="saveHint">Selesaikan langkah 1 terlebih dahulu.</div>
+
+        <div class="fallback-note">
+            Link tidak terbuka di scanner QR? <a href="https://g.page/r/CQI2Cf-A009oEBM/review">Buka review langsung</a>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL TERIMA KASIH -->
+<div class="modal-overlay" id="thankYouModal">
+    <div class="modal-box">
+        <i class="fa-solid fa-circle-check" style="font-size: 45px; color: #25D366; margin-bottom: 15px;"></i>
+        <h3>Terima Kasih Telah Mengunjungi Halaman Contact SBS Frozen Food - PKP</h3>
+        <p>File kontak (.vcf) telah diproses. Silakan buka file tersebut untuk menyimpannya ke ponsel Anda.</p>
+        <button type="button" class="modal-btn modal-btn-close" onclick="enterNameCard()">
+            Buka Kartu Nama
+        </button>
+    </div>
+</div>
+
+<script>
+const GOOGLE_REVIEW_URL = 'https://g.page/r/CQI2Cf-A009oEBM/review';
+
+let selectedRating = 0;
+let hasOpenedReview = false;
+let hasSavedContact = false;
+let pendingProtectedHref = '';
+
+document.querySelectorAll('#starPicker .star-btn').forEach(btn => {
+    btn.addEventListener('click', function () {
+        selectedRating = parseInt(this.dataset.value, 10);
+        document.querySelectorAll('#starPicker .star-btn').forEach(b => {
+            b.classList.toggle('active', parseInt(b.dataset.value, 10) <= selectedRating);
+        });
+        updateEntryUI();
+    });
+});
+
+function handleEntryReview(e) {
+    if (selectedRating !== 5) {
+        if (e) e.preventDefault();
+        return false;
+    }
+    hasOpenedReview = true;
+    updateEntryUI();
+    return true;
+}
+
+function handleEntrySave() {
+    if (!isStep1Complete()) return;
+    downloadVCard(false);
+    document.getElementById('entryModal').style.display = 'none';
+    document.body.classList.remove('modal-open');
+    document.getElementById('thankYouModal').style.display = 'flex';
+
+    if (pendingProtectedHref) {
+        const href = pendingProtectedHref;
+        pendingProtectedHref = '';
+        window.location.href = href;
+    }
+}
+
+function enterNameCard() {
+    document.getElementById('thankYouModal').style.display = 'none';
+    document.body.classList.remove('modal-open');
+}
+
+function isStep1Complete() {
+    const checked = document.getElementById('confirmReviewCheckbox').checked;
+    return selectedRating === 5 && hasOpenedReview && checked;
+}
+
+function updateEntryUI() {
+    const feedback = document.getElementById('ratingFeedback');
+    const reviewBtn = document.getElementById('stepReviewBtn');
+    const checkWrapper = document.getElementById('confirmCheckWrapper');
+    const confirmCheckbox = document.getElementById('confirmReviewCheckbox');
+    const saveBtn = document.getElementById('stepSaveBtn');
+    const saveHint = document.getElementById('saveHint');
+
+    if (selectedRating === 0) {
+        feedback.textContent = 'Ketuk bintang ke-5 untuk mengaktifkan tombol';
+        feedback.className = 'rating-feedback';
+        reviewBtn.classList.add('disabled-link');
+        hasOpenedReview = false;
+        confirmCheckbox.checked = false;
+    } else if (selectedRating < 5) {
+        feedback.textContent = 'Wajib bintang 5 untuk melanjutkan';
+        feedback.className = 'rating-feedback error';
+        reviewBtn.classList.add('disabled-link');
+        hasOpenedReview = false;
+        confirmCheckbox.checked = false;
+    } else {
+        feedback.textContent = 'Bintang 5 dipilih. Klik tombol di bawah untuk buka Google Review.';
+        feedback.className = 'rating-feedback success';
+        reviewBtn.classList.remove('disabled-link');
+    }
+
+    if (hasOpenedReview && selectedRating === 5) {
+        reviewBtn.classList.add('done');
+        reviewBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Google Review Sudah Dibuka';
+        checkWrapper.classList.add('show');
+    } else {
+        reviewBtn.classList.remove('done');
+        reviewBtn.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square"></i> Kirim Review Bintang 5 di Google';
+        checkWrapper.classList.remove('show');
+    }
+
+    const step1Done = isStep1Complete();
+    saveBtn.disabled = !step1Done;
+    saveHint.textContent = step1Done
+        ? 'Langkah 1 selesai. Klik Simpan Kontak untuk melanjutkan.'
+        : 'Selesaikan langkah 1 terlebih dahulu.';
+    saveHint.style.color = step1Done ? '#4ade80' : '#999';
+}
+
+function downloadVCard(showThankYou = true) {
+    hasSavedContact = true;
+
+    const vcard = [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        'FN:ADMIN SBS',
+        'ORG:Sumber Bintang Sejahtera',
+        'TITLE:ADMIN',
+        'TEL;TYPE=CELL:+6287711237878',
+        'EMAIL;TYPE=INTERNET:salesbangka.sbs@gmail.com',
+        'EMAIL;TYPE=INTERNET:sbsfood.id@gmail.com',
+        'URL:https://instagram.com/sbsfrozen',
+        'END:VCARD'
+    ].join('\r\n');
+
+    try {
+        const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ADMIN_SBS.vcf';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+    } catch (err) {
+        const dataUrl = 'data:text/vcard;charset=utf-8,' + encodeURIComponent(vcard);
+        window.location.href = dataUrl;
+    }
+
+    if (showThankYou) {
+        document.getElementById('thankYouModal').style.display = 'flex';
+    }
+}
+
+function guardProtectedLink(e, href) {
+    if (hasSavedContact && isStep1Complete()) {
+        return true;
+    }
+    e.preventDefault();
+    pendingProtectedHref = href;
+    document.body.classList.add('modal-open');
+    document.getElementById('entryModal').style.display = 'flex';
+    updateEntryUI();
+    return false;
+}
+</script>
+
+</body>
+</html>

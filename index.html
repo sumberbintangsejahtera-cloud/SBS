@@ -4,44 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Name Card : ADMIN - SBS</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
+    
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        html, body {
-            width: 100%;
-            min-height: 100vh;
-            background-color: #121212;
-            font-family: 'Montserrat', Arial, sans-serif;
-            color: #ffffff;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
+            background-color: #121212;
             display: flex;
             justify-content: center;
-            align-items: flex-start;
-            padding: 20px 15px 36px;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px 15px;
+            font-family: 'Montserrat', sans-serif;
         }
 
-        body.modal-open {
-            overflow: hidden;
-        }
+        body.modal-open { overflow: hidden; }
 
         .container {
             width: 100%;
             max-width: 450px;
             display: flex;
             flex-direction: column;
-            gap: 18px;
-            position: relative;
-            z-index: 1;
+            gap: 20px;
         }
 
         .card-header-title {
@@ -57,8 +43,8 @@
             width: 100%;
             border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
-            background: #1b1b1b;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            background: #000;
         }
 
         .card-image-wrapper img {
@@ -68,11 +54,7 @@
             border-radius: 14px;
         }
 
-        .action-section {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
+        .action-section { display: flex; flex-direction: column; gap: 12px; }
 
         .action-title {
             color: #a0a0a0;
@@ -83,16 +65,8 @@
             text-transform: uppercase;
         }
 
-        .btn-group {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .btn-row {
-            display: flex;
-            gap: 10px;
-        }
+        .btn-group { display: flex; flex-direction: column; gap: 10px; }
+        .btn-row { display: flex; gap: 10px; }
 
         .btn {
             display: flex;
@@ -102,33 +76,417 @@
             padding: 13px;
             border-radius: 10px;
             text-decoration: none;
-            color: #ffffff;
+            color: #fff;
             font-size: 13px;
             font-weight: 600;
             border: none;
             cursor: pointer;
             transition: transform 0.1s ease;
             flex: 1;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
         }
 
-        .btn:active {
-            transform: scale(0.98);
-        }
+        .btn:active { transform: scale(0.98); }
 
         .btn-wa { background-color: #25D366; }
-        .btn-save { background-color: #005a36; animation: pulseSave 2s infinite; }
+        .btn-save { background-color: #005a36; animation: pulse 2s infinite; }
         .btn-email { background-color: #ea4335; }
         .btn-maps { background-color: #4285F4; }
         .btn-ig { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
-        .btn-tiktok { background-color: #000000; border: 1px solid #333333; }
+        .btn-tiktok { background-color: #000000; border: 1px solid #333; }
         .btn-katalog { background-color: #d97706; }
         .btn-pricelist { background-color: #059669; }
-        .btn-promo {
-            background-color: #b91c1c;
-            border: 1px solid #bd9b4c;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            animation: pulsePromo 2s infinite;
+        .btn-promo { background-color: #b91c1c; border: 1px solid #bd9b4c; font-weight: 700; letter-spacing: 0.5px; }
+        .btn-review { background-color: #bd9b4c; color: #121212; font-weight: 700; }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 90, 54, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 90, 54, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 90, 54, 0); }
         }
-        .btn-review {
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+        }
+
+        #entryModal.show { display: flex; }
+
+        .modal-box {
+            background: #1e1e1e;
+            border: 2px solid #bd9b4c;
+            border-radius: 15px;
+            padding: 24px 20px;
+            text-align: center;
+            max-width: 370px;
+            width: 100%;
+            color: #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.85);
+        }
+
+        .modal-box h3 { color: #bd9b4c; margin-bottom: 8px; font-size: 16px; line-height: 1.4; }
+        .modal-box p { font-size: 12px; color: #ccc; margin-bottom: 14px; line-height: 1.5; }
+
+        .step-label {
+            font-size: 12px;
+            color: #eee;
+            font-weight: 600;
+            margin-top: 6px;
+            margin-bottom: 4px;
+            text-align: left;
+        }
+
+        .step-divider { border: none; border-top: 1px solid #333; margin: 14px 0; }
+
+        .star-picker {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 8px 0 6px;
+        }
+
+        .star-btn {
+            background: transparent;
+            border: none;
+            font-size: 30px;
+            color: #444;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .star-btn.active { color: #f5b301; }
+
+        .rating-feedback {
+            font-size: 11.5px;
+            min-height: 16px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #bbb;
+        }
+
+        .rating-feedback.error { color: #f87171; }
+        .rating-feedback.success { color: #4ade80; }
+
+        .modal-btn {
+            background-color: #005a36;
+            color: white;
+            border: none;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            font-size: 12.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .modal-btn:disabled,
+        .modal-btn.disabled-link {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .modal-btn.done { background-color: #25D366; color: #121212; }
+        .modal-btn-review { background-color: #f5b301; color: #121212; font-weight: 700; }
+
+        .confirm-check {
+            display: none;
+            align-items: flex-start;
+            gap: 8px;
+            text-align: left;
+            font-size: 11.5px;
+            color: #ddd;
+            background: #2a2a2a;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        .confirm-check.show { display: flex; }
+        .confirm-check input { margin-top: 2px; accent-color: #25D366; }
+
+        .save-hint { font-size: 11px; color: #999; margin-top: 6px; }
+        .modal-btn-close { background-color: #bd9b4c; color: #121212; font-weight: 700; }
+
+        .fallback-note {
+            margin-top: 10px;
+            font-size: 10.5px;
+            color: #aaa;
+        }
+        .fallback-note a { color: #bd9b4c; text-decoration: underline; }
+    </style>
+</head>
+<body class="modal-open">
+
+<div class="container">
+    <div class="card-header-title">Name Card : ADMIN - SBS</div>
+
+    <div class="card-image-wrapper">
+        <img src="kartu-nama.jpg" onerror="this.onerror=null; this.src='kartu-nama.png';" alt="Kartu Nama ADMIN - SBS">
+    </div>
+
+    <div class="action-section">
+        <div class="action-title">Pilih Aksi Kontak</div>
+
+        <div class="btn-group">
+            <div class="btn-row">
+                <a href="https://wa.me/6287711237878" target="_blank" class="btn btn-wa">
+                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                </a>
+                <button type="button" onclick="downloadVCard(true)" class="btn btn-save" id="btnSaveContact">
+                    <i class="fa-solid fa-address-card"></i> Simpan Kontak
+                </button>
+            </div>
+
+            <div class="btn-row">
+                <a href="https://maps.app.goo.gl/H7Swsbs2n3p2KEzL7" target="_blank" class="btn btn-maps">
+                    <i class="fa-solid fa-map-location-dot"></i> Google Maps
+                </a>
+                <a href="https://g.page/r/CQI2Cf-A009oEBM/review" target="_blank" class="btn btn-review">
+                    <i class="fa-solid fa-star"></i> Review Bintang 5
+                </a>
+            </div>
+
+            <div class="btn-row">
+                <a href="https://instagram.com/sbsfrozen" target="_blank" class="btn btn-ig">
+                    <i class="fa-brands fa-instagram"></i> Instagram
+                </a>
+                <a href="https://www.tiktok.com/@sbsfrozen_pgk?_r=1&_t=ZS-99YcvJKFbvA" target="_blank" class="btn btn-tiktok">
+                    <i class="fa-brands fa-tiktok"></i> TikTok
+                </a>
+            </div>
+
+            <div class="btn-row">
+                <a id="linkKatalog" href="https://drive.google.com/drive/folders/1BiJChniBrsOKLaPIkOLoYbbay9mW0J18?usp=drive_link" target="_blank" onclick="return guardProtectedLink(event, this.href)" class="btn btn-katalog">
+                    <i class="fa-solid fa-book-open"></i> Katalog
+                </a>
+                <a id="linkPriceList" href="https://drive.google.com/drive/folders/1uQF52nxNg2oZzvQJAEceqCzDi-bKaaiQ?usp=drive_link" target="_blank" onclick="return guardProtectedLink(event, this.href)" class="btn btn-pricelist">
+                    <i class="fa-solid fa-file-invoice-dollar"></i> Price List
+                </a>
+            </div>
+
+            <!-- KATALOG PROMO (Di atas Email Admin 1) -->
+            <a id="linkKatalogPromo" href="https://drive.google.com/drive/folders/1nsvzJocwOsP5DRVuyNHDZEF_tLaZCkzX?usp=sharing" target="_blank" onclick="return guardProtectedLink(event, this.href)" class="btn btn-promo">
+                <i class="fa-solid fa-tags"></i> KATALOG PROMO
+            </a>
+
+            <a href="mailto:salesbangka.sbs@gmail.com" class="btn btn-email">
+                <i class="fa-solid fa-envelope"></i> Email Admin 1
+            </a>
+
+            <a href="mailto:sbsfood.id@gmail.com" class="btn btn-email">
+                <i class="fa-solid fa-envelope"></i> Email Admin 2
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL AWAL -->
+<div class="modal-overlay show" id="entryModal" style="display: flex;">
+    <div class="modal-box">
+        <h3>Selamat Datang di SBS Frozen Food</h3>
+        <p>Selesaikan 2 langkah berikut untuk membuka kartu nama, Katalog, dan Price List:</p>
+
+        <div class="step-label">1. Wajib Review Bintang 5 di Google</div>
+        <div class="star-picker" id="starPicker">
+            <button type="button" class="star-btn" data-value="1" aria-label="1 bintang"><i class="fa-solid fa-star"></i></button>
+            <button type="button" class="star-btn" data-value="2" aria-label="2 bintang"><i class="fa-solid fa-star"></i></button>
+            <button type="button" class="star-btn" data-value="3" aria-label="3 bintang"><i class="fa-solid fa-star"></i></button>
+            <button type="button" class="star-btn" data-value="4" aria-label="4 bintang"><i class="fa-solid fa-star"></i></button>
+            <button type="button" class="star-btn" data-value="5" aria-label="5 bintang"><i class="fa-solid fa-star"></i></button>
+        </div>
+        <div class="rating-feedback" id="ratingFeedback">Ketuk bintang ke-5 untuk mengaktifkan tombol</div>
+
+        <a href="https://g.page/r/CQI2Cf-A009oEBM/review" target="_blank" class="modal-btn modal-btn-review disabled-link" id="stepReviewBtn" onclick="return handleEntryReview(event)">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Kirim Review Bintang 5 di Google
+        </a>
+
+        <label class="confirm-check" id="confirmCheckWrapper">
+            <input type="checkbox" id="confirmReviewCheckbox" onchange="updateEntryUI()">
+            <span>Saya sudah memberikan review <b>bintang 5</b> untuk SBS di Google Maps.</span>
+        </label>
+
+        <hr class="step-divider">
+
+        <div class="step-label">2. Simpan Kontak SBS</div>
+        <button type="button" class="modal-btn" id="stepSaveBtn" onclick="handleEntrySave()" disabled>
+            <i class="fa-solid fa-address-card"></i> Simpan Kontak SBS
+        </button>
+        <div class="save-hint" id="saveHint">Selesaikan langkah 1 terlebih dahulu.</div>
+
+        <div class="fallback-note">
+            Link tidak terbuka di scanner QR? <a href="https://g.page/r/CQI2Cf-A009oEBM/review">Buka review langsung</a>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL TERIMA KASIH -->
+<div class="modal-overlay" id="thankYouModal">
+    <div class="modal-box">
+        <i class="fa-solid fa-circle-check" style="font-size: 45px; color: #25D366; margin-bottom: 15px;"></i>
+        <h3>Terima Kasih Telah Mengunjungi Halaman Contact SBS Frozen Food - PKP</h3>
+        <p>File kontak (.vcf) telah diproses. Silakan buka file tersebut untuk menyimpannya ke ponsel Anda.</p>
+        <button type="button" class="modal-btn modal-btn-close" onclick="enterNameCard()">
+            Buka Kartu Nama
+        </button>
+    </div>
+</div>
+
+<script>
+const GOOGLE_REVIEW_URL = 'https://g.page/r/CQI2Cf-A009oEBM/review';
+
+let selectedRating = 0;
+let hasOpenedReview = false;
+let hasSavedContact = false;
+let pendingProtectedHref = '';
+
+document.querySelectorAll('#starPicker .star-btn').forEach(btn => {
+    btn.addEventListener('click', function () {
+        selectedRating = parseInt(this.dataset.value, 10);
+        document.querySelectorAll('#starPicker .star-btn').forEach(b => {
+            b.classList.toggle('active', parseInt(b.dataset.value, 10) <= selectedRating);
+        });
+        updateEntryUI();
+    });
+});
+
+function handleEntryReview(e) {
+    if (selectedRating !== 5) {
+        if (e) e.preventDefault();
+        return false;
+    }
+    hasOpenedReview = true;
+    updateEntryUI();
+    return true;
+}
+
+function handleEntrySave() {
+    if (!isStep1Complete()) return;
+    downloadVCard(false);
+    document.getElementById('entryModal').style.display = 'none';
+    document.body.classList.remove('modal-open');
+    document.getElementById('thankYouModal').style.display = 'flex';
+
+    if (pendingProtectedHref) {
+        const href = pendingProtectedHref;
+        pendingProtectedHref = '';
+        window.location.href = href;
+    }
+}
+
+function enterNameCard() {
+    document.getElementById('thankYouModal').style.display = 'none';
+    document.body.classList.remove('modal-open');
+}
+
+function isStep1Complete() {
+    const checked = document.getElementById('confirmReviewCheckbox').checked;
+    return selectedRating === 5 && hasOpenedReview && checked;
+}
+
+function updateEntryUI() {
+    const feedback = document.getElementById('ratingFeedback');
+    const reviewBtn = document.getElementById('stepReviewBtn');
+    const checkWrapper = document.getElementById('confirmCheckWrapper');
+    const confirmCheckbox = document.getElementById('confirmReviewCheckbox');
+    const saveBtn = document.getElementById('stepSaveBtn');
+    const saveHint = document.getElementById('saveHint');
+
+    if (selectedRating === 0) {
+        feedback.textContent = 'Ketuk bintang ke-5 untuk mengaktifkan tombol';
+        feedback.className = 'rating-feedback';
+        reviewBtn.classList.add('disabled-link');
+        hasOpenedReview = false;
+        confirmCheckbox.checked = false;
+    } else if (selectedRating < 5) {
+        feedback.textContent = 'Wajib bintang 5 untuk melanjutkan';
+        feedback.className = 'rating-feedback error';
+        reviewBtn.classList.add('disabled-link');
+        hasOpenedReview = false;
+        confirmCheckbox.checked = false;
+    } else {
+        feedback.textContent = 'Bintang 5 dipilih. Klik tombol di bawah untuk buka Google Review.';
+        feedback.className = 'rating-feedback success';
+        reviewBtn.classList.remove('disabled-link');
+    }
+
+    if (hasOpenedReview && selectedRating === 5) {
+        reviewBtn.classList.add('done');
+        reviewBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Google Review Sudah Dibuka';
+        checkWrapper.classList.add('show');
+    } else {
+        reviewBtn.classList.remove('done');
+        reviewBtn.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square"></i> Kirim Review Bintang 5 di Google';
+        checkWrapper.classList.remove('show');
+    }
+
+    const step1Done = isStep1Complete();
+    saveBtn.disabled = !step1Done;
+    saveHint.textContent = step1Done
+        ? 'Langkah 1 selesai. Klik Simpan Kontak untuk melanjutkan.'
+        : 'Selesaikan langkah 1 terlebih dahulu.';
+    saveHint.style.color = step1Done ? '#4ade80' : '#999';
+}
+
+function downloadVCard(showThankYou = true) {
+    hasSavedContact = true;
+
+    const vcard = [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        'FN:ADMIN SBS',
+        'ORG:Sumber Bintang Sejahtera',
+        'TITLE:ADMIN',
+        'TEL;TYPE=CELL:+6287711237878',
+        'EMAIL;TYPE=INTERNET:salesbangka.sbs@gmail.com',
+        'EMAIL;TYPE=INTERNET:sbsfood.id@gmail.com',
+        'URL:https://instagram.com/sbsfrozen',
+        'END:VCARD'
+    ].join('\r\n');
+
+    try {
+        const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ADMIN_SBS.vcf';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+    } catch (err) {
+        const dataUrl = 'data:text/vcard;charset=utf-8,' + encodeURIComponent(vcard);
+        window.location.href = dataUrl;
+    }
+
+    if (showThankYou) {
+        document.getElementById('thankYouModal').style.display = 'flex';
+    }
+}
+
+function guardProtectedLink(e, href) {
+    if (hasSavedContact && isStep1Complete()) {
+        return true;
+    }
+    e.preventDefault();
+    pendingProtectedHref = href;
+    document.body.classList.add('modal-open');
+    document.getElementById('entryModal').style.display = 'flex';
+    updateEntryUI();
+    return false;
+}
+</script>
+
+</body>
+</html>

@@ -4,25 +4,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Name Card : ADMIN - SBS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
         html, body {
             width: 100%;
             min-height: 100vh;
             background-color: #121212;
-            font-family: 'Montserrat', sans-serif;
-            color: #fff;
+            font-family: 'Montserrat', Arial, sans-serif;
+            color: #ffffff;
         }
 
         body {
             display: flex;
             justify-content: center;
             align-items: flex-start;
-            padding: 20px 15px;
+            padding: 20px 15px 36px;
+        }
+
+        body.modal-open {
+            overflow: hidden;
         }
 
         .container {
@@ -30,7 +39,7 @@
             max-width: 450px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 18px;
             position: relative;
             z-index: 1;
         }
@@ -48,8 +57,8 @@
             width: 100%;
             border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
-            background: #000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+            background: #1b1b1b;
         }
 
         .card-image-wrapper img {
@@ -59,7 +68,11 @@
             border-radius: 14px;
         }
 
-        .action-section { display: flex; flex-direction: column; gap: 12px; }
+        .action-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
 
         .action-title {
             color: #a0a0a0;
@@ -70,8 +83,16 @@
             text-transform: uppercase;
         }
 
-        .btn-group { display: flex; flex-direction: column; gap: 10px; }
-        .btn-row { display: flex; gap: 10px; }
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+        }
 
         .btn {
             display: flex;
@@ -81,24 +102,26 @@
             padding: 13px;
             border-radius: 10px;
             text-decoration: none;
-            color: #fff;
+            color: #ffffff;
             font-size: 13px;
             font-weight: 600;
             border: none;
             cursor: pointer;
             transition: transform 0.1s ease;
             flex: 1;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
         }
 
-        .btn:active { transform: scale(0.98); }
+        .btn:active {
+            transform: scale(0.98);
+        }
 
         .btn-wa { background-color: #25D366; }
-        .btn-save { background-color: #005a36; animation: pulse 2s infinite; }
+        .btn-save { background-color: #005a36; animation: pulseSave 2s infinite; }
         .btn-email { background-color: #ea4335; }
         .btn-maps { background-color: #4285F4; }
         .btn-ig { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
-        .btn-tiktok { background-color: #000000; border: 1px solid #333; }
+        .btn-tiktok { background-color: #000000; border: 1px solid #333333; }
         .btn-katalog { background-color: #d97706; }
         .btn-pricelist { background-color: #059669; }
         .btn-promo {
@@ -108,88 +131,4 @@
             letter-spacing: 0.5px;
             animation: pulsePromo 2s infinite;
         }
-        .btn-review { background-color: #bd9b4c; color: #121212; font-weight: 700; }
-
-        @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(0, 90, 54, 0.7); }
-            70% { box-shadow: 0 0 0 10px rgba(0, 90, 54, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(0, 90, 54, 0); }
-        }
-
-        @keyframes pulsePromo {
-            0% { box-shadow: 0 0 0 0 rgba(189, 155, 76, 0.75); }
-            70% { box-shadow: 0 0 0 10px rgba(189, 155, 76, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(189, 155, 76, 0); }
-        }
-
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: rgba(0, 0, 0, 0.92);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            padding: 20px;
-            overflow-y: auto;
-        }
-
-        .modal-overlay.show { display: flex; }
-
-        .modal-box {
-            background: #1e1e1e;
-            border: 2px solid #bd9b4c;
-            border-radius: 15px;
-            padding: 24px 20px;
-            text-align: center;
-            max-width: 370px;
-            width: 100%;
-            color: #fff;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.85);
-            margin: auto;
-        }
-
-        .modal-box h3 { color: #bd9b4c; margin-bottom: 8px; font-size: 16px; line-height: 1.4; }
-        .modal-box p { font-size: 12px; color: #ccc; margin-bottom: 14px; line-height: 1.5; }
-
-        .step-label {
-            font-size: 12px;
-            color: #eee;
-            font-weight: 600;
-            margin-top: 6px;
-            margin-bottom: 4px;
-            text-align: left;
-        }
-
-        .step-divider { border: none; border-top: 1px solid #333; margin: 14px 0; }
-
-        .star-picker {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            margin: 8px 0 6px;
-        }
-
-        .star-btn {
-            background: transparent;
-            border: none;
-            font-size: 30px;
-            color: #444;
-            cursor: pointer;
-            padding: 4px;
-        }
-
-        .star-btn.active { color: #f5b301; }
-
-        .rating-feedback {
-            font-size: 11.5px;
-            min-height: 16px;
-            margin-bottom: 10px;
-            font-weight: 600;
-            color: #bbb;
-        }
-
-        .rating-feedback
+        .btn-review {

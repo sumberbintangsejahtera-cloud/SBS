@@ -96,10 +96,50 @@
         .btn-tiktok { background-color: #000000; border: 1px solid #333; }
         .btn-katalog { background-color: #d97706; }
         .btn-pricelist { background-color: #059669; }
-        .btn-promo { background-color: #b91c1c; border: 1px solid #bd9b4c; font-weight: 700; letter-spacing: 0.5px; }
+        .btn-promo {
+            background-color: #b91c1c;
+            border: 1px solid #bd9b4c;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            animation: pulsePromo 2s infinite;
+        }
         .btn-review { background-color: #bd9b4c; color: #121212; font-weight: 700; }
 
         @keyframes pulse {
             0% { box-shadow: 0 0 0 0 rgba(0, 90, 54, 0.7); }
             70% { box-shadow: 0 0 0 10px rgba(0, 90, 54, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(0, 90
+            100% { box-shadow: 0 0 0 0 rgba(0, 90, 54, 0); }
+        }
+
+        @keyframes pulsePromo {
+            0% { box-shadow: 0 0 0 0 rgba(189, 155, 76, 0.75); }
+            70% { box-shadow: 0 0 0 10px rgba(189, 155, 76, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(189, 155, 76, 0); }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+        }
+
+        #entryModal.show { display: flex; }
+
+        .modal-box {
+            background: #1e1e1e;
+            border: 2px solid #bd9b4c;
+            border-radius: 15px;
+            padding: 24px 20px;
+            text-align: center;
+            max-width: 370px;
+            width: 100%;
+            color: #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.85);
+        }
+
+        .
